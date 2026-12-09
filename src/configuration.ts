@@ -163,6 +163,10 @@ export type ConfigOptions = connection.CommonRequestOptions & {
    * package to make requests and the provided options will be used to create
    * the `undici` agent.
    *
+   * TLS options like `ca` need to be set in the `connect` object, e.g.
+   * `{ connect: { ca: fs.readFileSync("ca.pem") } }`. Top-level TLS options
+   * are ignored by `undici`.
+   *
    * See [the `undici` documentation](https://undici.nodejs.org/#/docs/api/Agent?id=parameter-agentoptions)
    * for more information on the available options.
    */

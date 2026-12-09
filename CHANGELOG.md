@@ -16,6 +16,14 @@ This driver uses semantic versioning:
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation: The README examples for self-signed HTTPS certificates set
+  the TLS options `ca` and `rejectUnauthorized` at the top level of
+  `config.agentOptions` and the `undici` agent options, where `undici` ignores
+  them. They are now set in the `connect` object. The README also mentions
+  the `NODE_EXTRA_CA_CERTS` environment variable as an alternative.
+
 ## [10.7.0] - 2026-11-26
 
 ### Added

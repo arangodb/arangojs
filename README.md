@@ -284,16 +284,26 @@ message indicating that the `undici` module is unavailable.
 
 ### Node.js with self-signed HTTPS certificates
 
-If you need to support self-signed HTTPS certificates in Node.js, you will need
-to install the `undici` module, which is an optional peer dependency of
-arangojs.
+If the server uses a self-signed certificate or a certificate issued by a
+private CA, Node.js needs to trust the certificate or CA.
+
+The simplest way is to set the `NODE_EXTRA_CA_CERTS` environment variable to
+the path of the certificate file when starting your application:
+
+```sh
+NODE_EXTRA_CA_CERTS=.ssl/ca.pem node app.js
+```
+
+To configure it in code instead, you will need to install the `undici` module,
+which is an optional peer dependency of arangojs.
 
 ```sh
 npm install --save undici
 ```
 
 You can instruct arangojs to use the `undici` module by setting the
-`config.agentOptions` option:
+`config.agentOptions` option. The TLS options need to be set in the `connect`
+object of the agent options, otherwise they are ignored:
 
 ```diff
   import { Database } from "arangojs";
@@ -301,10 +311,12 @@ You can instruct arangojs to use the `undici` module by setting the
   const db = new Database({
     url: ARANGODB_SERVER,
 +   agentOptions: {
-+     ca: [
-+       fs.readFileSync(".ssl/sub.class1.server.ca.pem"),
-+       fs.readFileSync(".ssl/ca.pem"),
-+     ],
++     connect: {
++       ca: [
++         fs.readFileSync(".ssl/sub.class1.server.ca.pem"),
++         fs.readFileSync(".ssl/ca.pem"),
++       ],
++     },
 +   },
   });
 ```
@@ -317,11 +329,13 @@ import { Agent, setGlobalDispatcher } from "undici";
 
 setGlobalDispatcher(
   new Agent({
-    ca: [
-      fs.readFileSync(".ssl/sub.class1.server.ca.pem"),
-      fs.readFileSync(".ssl/ca.pem"),
-    ],
-  })
+    connect: {
+      ca: [
+        fs.readFileSync(".ssl/sub.class1.server.ca.pem"),
+        fs.readFileSync(".ssl/ca.pem"),
+      ],
+    },
+  }),
 );
 ```
 
@@ -335,7 +349,9 @@ HTTPS certificate validation entirely this way, but note this has
   const db = new Database({
     url: ARANGODB_SERVER,
 +   agentOptions: {
-+     rejectUnauthorized: false,
++     connect: {
++       rejectUnauthorized: false,
++     },
 +   },
   });
 ```
