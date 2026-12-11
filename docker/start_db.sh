@@ -7,6 +7,7 @@
 #   STARTER_DOCKER_IMAGE:     ArangoDB Starter docker image, default docker.io/arangodb/arangodb-starter:latest
 #   SSL:                      (true|false), default false
 #   ARANGO_LICENSE_KEY:       only required for ArangoDB Enterprise
+#   STARTUP_TIMEOUT:          seconds to wait for each server to respond, default 600
 #
 # Sets root password to empty (""). Use TEST_ARANGODB_URL without user:pass in clients; send
 # Basic auth as root with empty password (see arangojs connection defaults).
@@ -24,6 +25,7 @@ STARTER_DOCKER_IMAGE=${STARTER_DOCKER_IMAGE:=docker.io/arangodb/arangodb-starter
 TOOLS_DOCKER_IMAGE=${TOOLS_DOCKER_IMAGE:=gcr.io/gcr-for-testing/arangodb/client-tools-preview:4-nightly}
 SSL=${SSL:=false}
 COMPRESSION=${COMPRESSION:=false}
+STARTUP_TIMEOUT=${STARTUP_TIMEOUT:=600}
 
 docker pull "$DOCKER_IMAGE"
 
@@ -103,8 +105,16 @@ docker run -d \
 
 
 wait_server() {
+    local deadline=$((SECONDS + STARTUP_TIMEOUT))
     # shellcheck disable=SC2091
     until $(curl --output /dev/null --insecure --fail --silent -i -H "$AUTHORIZATION_HEADER" "$SCHEME://$1/_api/version"); do
+        if [ "$SECONDS" -ge "$deadline" ]; then
+            echo ""
+            echo "Timed out after ${STARTUP_TIMEOUT}s waiting for $1" >&2
+            echo "Last 200 lines of starter container logs (adb):" >&2
+            docker logs --tail 200 adb >&2 || true
+            exit 1
+        fi
         printf '.'
         sleep 1
     done

@@ -40,7 +40,11 @@ fixed Docker network `arangodb` on `172.28.0.0/16`, the volume container
 `arangodb-data`, and the starter container `adb`; it also mounts the host Docker
 socket. Existing resources with those names can collide with a run. The default
 database image is Enterprise and needs `ARANGO_LICENSE_KEY`; topology, TLS, and
-image choices come from environment variables. The helper does not clean up its
+image choices come from environment variables. It waits up to
+`STARTUP_TIMEOUT` seconds (default 600) for each server, then prints the `adb`
+container logs and exits non-zero. ArangoDB 4.x refuses JWT secrets shorter
+than 32 bytes, so `docker/jwtSecret` must stay at least that long and
+`docker/jwtHeader` must be re-signed whenever it changes. The helper does not clean up its
 fixed resources, so inspect and remove only the exact resources created for a
 disposable run.
 
