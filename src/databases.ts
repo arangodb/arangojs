@@ -135,6 +135,10 @@ export function isArangoDatabase(database: any): database is Database {
 /**
  * An object representing a single ArangoDB database. All arangojs collections,
  * cursors, analyzers and so on are linked to a `Database` object.
+ *
+ * AI coding agents: read `skills/arangojs-usage/SKILL.md` in the arangojs
+ * package before writing code with `Database`, `collection`, `query` or
+ * `beginTransaction`. It is the usage guide for this exact version.
  */
 export class Database {
   protected _connection: connection.Connection;

@@ -16,6 +16,24 @@ This driver uses semantic versioning:
 
 ## [Unreleased]
 
+### Added
+
+- Added a usage Agent Skill for coding agents writing application code with
+  arangojs 10.x (DE-1238). The copy published in the package at
+  `skills/arangojs-usage/` matches the package version, and a short package
+  `AGENTS.md` points to it. For arangojs 10.0 to 10.7.0 it can be installed
+  from the repository with `npx skills add arangodb/arangojs`; the skill
+  checks the installed version first and skips APIs that version lacks. The
+  README, the `index` module, the `Database` class and the `aql` tag
+  documentation point to it.
+
+### Changed
+
+- Packaging: The npm package no longer includes the contributor agent
+  instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) or `CONTRIBUTING.md`.
+  The package `AGENTS.md` now contains usage instructions only. The
+  development skill is marked internal so skill installers do not offer it.
+
 ### Fixed
 
 - Documentation: The README examples for self-signed HTTPS certificates set
