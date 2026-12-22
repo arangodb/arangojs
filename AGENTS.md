@@ -10,6 +10,13 @@ tests, refactoring, or audits of agent guidance, use the
 Open its references only as needed. Agents without skill discovery can read the
 same files directly.
 
+This file, `CLAUDE.md`, `GEMINI.md`, and `.agents/` are for contributors and
+are not published to npm. The usage skill for application developers lives in
+`skills/arangojs-usage/` and is published with the package, together with
+`docs/package-agents.md` as the package's `AGENTS.md`. When a change affects
+public API, behavior, or supported versions, update the usage skill too and
+run `npm run check:skills` after a build.
+
 ## Environment and baseline checks
 
 - Use Node.js 22 or 24 and npm for development and validation; these are the
@@ -18,9 +25,10 @@ same files directly.
   covered by current CI. Match the exact executor and server setup in
   `.circleci/config.yml` when reproducing CI behavior.
 - `npm run build` is the database-free baseline. It recreates `build/`, compiles
-  ESM, CommonJS, and declarations, builds package metadata, and copies text
-  files. Its scripts require Unix-style tools including `rm`, `mkdir`, `jq`,
-  `sed`, `cat`, and `cp`; use an environment that provides them.
+  ESM, CommonJS, and declarations, builds package metadata, and copies the
+  published text files and the usage skill. Its scripts require Unix-style
+  tools including `rm`, `mkdir`, `jq`, `sed`, `cat`, and `cp`; use an
+  environment that provides them.
 - `npm test` is not a unit-only check. Its `pretest` hook builds, then it runs
   the ESM Mocha suite against an ArangoDB server. `npm run test:esm` and
   `npm run test:cjs` assume a fresh compatible build already exists.
