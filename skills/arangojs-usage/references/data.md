@@ -120,10 +120,13 @@ const knows = db.collection("knows");
 await knows.save({ _from: "people/alice", _to: "people/bob", since: 2020 });
 
 const outgoing = await knows.outEdges("people/alice");
-const all = await knows.edges("people/alice");
+const incoming = await knows.inEdges("people/alice");
+console.log(outgoing.edges, incoming.edges);
 ```
 
-`_from` and `_to` are full document IDs (`collection/key`).
+`_from` and `_to` are full document IDs (`collection/key`). For both
+directions, call `outEdges` and `inEdges`: `knows.edges(...)` fails in
+arangojs 10.0 to 10.7.0 with "<direction> must by any, in, or out".
 
 ## Bulk import
 

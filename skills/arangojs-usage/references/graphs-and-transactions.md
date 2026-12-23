@@ -60,6 +60,34 @@ const cursor = await db.query(aql`
 `);
 ```
 
+Weighted shortest path: `weightAttribute` names the edge attribute to sum, so
+the result is the path with the lowest total (cheapest, shortest distance)
+instead of the fewest edges. `defaultWeight` applies to edges without that
+attribute. Weights must not be negative.
+
+```ts
+import { aql } from "arangojs";
+
+const cursor = await db.query<{ route: string[]; km: number }>(aql`
+  LET steps = (
+    FOR v, e IN OUTBOUND SHORTEST_PATH ${"cities/berlin"} TO ${"cities/munich"}
+    GRAPH ${"roads"}
+    OPTIONS { weightAttribute: "km", defaultWeight: 1 }
+    RETURN { city: v._key, km: e.km }
+  )
+  RETURN { route: steps[*].city, km: SUM(steps[*].km) }
+`);
+const best = await cursor.next();
+if (!best || best.route.length === 0) throw new Error("No route");
+```
+
+The first step has no edge, so its `e` is `null`; `SUM` ignores it. When no
+path exists, `route` is empty and `km` is `0`. For the k cheapest paths, use
+`K_SHORTEST_PATHS` with the same options; each path has `vertices`, `edges`
+and the total as `weight`. Do not find
+the cheapest path by enumerating every `1..n` traversal path and sorting by
+total: the number of paths grows exponentially with the graph.
+
 Without a named graph, list edge collections instead of `GRAPH`:
 ``FOR v IN 1..2 OUTBOUND ${start} ${db.collection("knows")} RETURN v``.
 

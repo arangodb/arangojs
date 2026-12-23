@@ -108,7 +108,11 @@ db.close();
 3. Write AQL with the `aql` template tag. Interpolated values become bind
    parameters, and an interpolated collection handle becomes a collection
    bind parameter. Never build AQL by string concatenation. For trusted
-   fragments only, use `literal` and `join` from `arangojs/aql`.
+   fragments only, use `literal` and `join` from `arangojs/aql`. Never put
+   `${value}` inside quotes in the query: AQL does not replace bind
+   parameters inside strings, so `"${value}-x"` stores the parameter's name.
+   Write `CONCAT(${value}, "-x")`, or build the string in JavaScript and
+   interpolate it whole.
 4. `db.query()` returns a `Cursor` that can be consumed once: `for await`,
    `await cursor.all()`, `await cursor.next()`, `map` or `forEach`. Do not
    call `all()` on very large results; iterate instead. In a cluster,
@@ -155,6 +159,11 @@ db.close();
 14. Methods marked `@deprecated` in the `.d.ts` files, including all Foxx
     service methods, `route`, `executeTransaction` and AQL user function
     methods, fail on ArangoDB 4.0. Do not use them in new code.
+15. For the cheapest or shortest route by an edge attribute (cost, distance,
+    time), use AQL `SHORTEST_PATH` with `OPTIONS { weightAttribute: "km" }`.
+    Do not list every path and sort by total, or load all edges into
+    JavaScript. Example in
+    [references/graphs-and-transactions.md](references/graphs-and-transactions.md).
 
 ## Common tasks
 
@@ -162,19 +171,23 @@ The rules cover most programs. Open a reference only when the task needs
 more, and only the matching row. For example, TLS setup needs only
 `connection.md`.
 
+The `references/` folder is next to this `SKILL.md`. In an installed package
+its full path is `node_modules/arangojs/skills/arangojs-usage/references/`,
+not `node_modules/arangojs/references/`.
+
 | Task | Read |
 | --- | --- |
 | Connection options, auth (basic, JWT, access tokens), TLS with a private CA, HTTP/2, clusters, timeouts, retries, Unix sockets, browsers | [references/connection.md](references/connection.md) |
 | Databases, collections, sharding, document CRUD, bulk writes, import, edges, indexes, error handling | [references/data.md](references/data.md) |
 | AQL with the `aql` tag, bind parameters, query options, cursors and batches, explain | [references/aql-and-cursors.md](references/aql-and-cursors.md) |
-| Named graphs, traversals, stream transactions | [references/graphs-and-transactions.md](references/graphs-and-transactions.md) |
+| Named graphs, traversals, shortest and cheapest (weighted) paths, stream transactions | [references/graphs-and-transactions.md](references/graphs-and-transactions.md) |
 | ArangoDB 3.12 vs 4.0, APIs added in later 10.x releases, upgrading from 9.x | [references/server-versions.md](references/server-versions.md) |
 | A complete program: create collections, import JSON, build a graph, traverse, print JSON | [references/example-program.md](references/example-program.md) |
 
 ## Verify the API
 
-The installed package is the source of truth. All paths are under
-`node_modules/arangojs/`:
+The installed package is the source of truth. The files in this table (not
+the `references/` files above) are directly under `node_modules/arangojs/`:
 
 | File | Contents |
 | --- | --- |
