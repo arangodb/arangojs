@@ -113,7 +113,13 @@ emitted ESM resolves correctly. The configs produce:
 
 The build also derives a publishable `build/package.json`, substitutes the
 package version in emitted connection files through lifecycle hooks, and copies
-license/Markdown files. Treat all of `build/` as generated. `tsdoc/` is generated
+an explicit list of text files (`build:text`): `LICENSE`, `README.md`,
+`CHANGELOG.md`, `MIGRATING.md`, two guides from `docs/`, and
+`docs/package-agents.md` as `build/AGENTS.md`. Contributor guidance
+(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `.agents/`) is not
+published. `build:skills` copies `skills/` to `build/skills/` and stamps the
+package version into `skills/arangojs-usage/SKILL.md` (`metadata.library_version`).
+Treat all of `build/` as generated. `tsdoc/` is generated
 by TypeDoc using `typedoc.json`; public TSDoc in `src/` is the editing point.
 
 The browser smoke test bundles `build/esm/index.js` with esbuild and calls a live

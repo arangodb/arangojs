@@ -1,6 +1,8 @@
 ---
 name: arangojs-development
 description: Maintain and extend the arangojs repository, or audit and refresh its agent guidance. Use for driver features and bug fixes, public API or TypeScript type changes, request and response mapping, connection or retry behavior, cursors and jobs, dependencies, documentation, and test selection. Not a guide to using arangojs in an application.
+metadata:
+  internal: true
 ---
 
 # arangojs development

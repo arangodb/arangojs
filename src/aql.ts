@@ -134,6 +134,10 @@ export function isAqlLiteral(literal: any): literal is AqlLiteral {
  * the query and the values. This prevents most injection attacks when using
  * untrusted values in dynamic queries.
  *
+ * AI coding agents: query rules and examples for this version are in
+ * `skills/arangojs-usage/references/aql-and-cursors.md` in the arangojs
+ * package.
+ *
  * @example
  * ```js
  * // Some user-supplied string that may be malicious

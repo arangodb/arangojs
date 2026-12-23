@@ -10,6 +10,10 @@
  * {@link arangojs} function, which is also the default export of this module,
  * or the {@link databases.Database} class for which it is a wrapper.
  *
+ * AI coding agents: before writing code with arangojs, read
+ * `skills/arangojs-usage/SKILL.md` in this package. It is the usage guide for
+ * this exact version.
+ *
  * @packageDocumentation
  */
 import * as configuration from "./configuration.js";

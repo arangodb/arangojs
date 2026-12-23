@@ -151,5 +151,14 @@ passes. Inspect the built package metadata and run the prepare/import checks
 when applicable. Do not edit `build/package.json` directly.
 
 When public behavior changes, update source TSDoc and relevant README or
-migration guidance. Change `CHANGELOG.md` or package version only when the task
-or release process explicitly requires it; do not revise released entries.
+migration guidance. Also update the published usage skill in
+`skills/arangojs-usage/` when the change affects what application code
+should call or how (new or renamed methods, options, deprecations, supported
+server versions). Only `ts` code blocks in the skill are type-checked; keep
+them compiling. After `npm run build`, run `npm run check:skills`: it checks
+skill frontmatter and links, type-checks the `ts` blocks against `build/`, and
+verifies that `build/` contains the usage skill and package `AGENTS.md` but no
+contributor guidance. When adding a published text file, add it to
+`build:text` explicitly; it does not copy `*.md`. Change `CHANGELOG.md` or
+package version only when the task or release process explicitly requires it;
+do not revise released entries.

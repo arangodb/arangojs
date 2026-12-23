@@ -47,6 +47,39 @@ You can also use [jsDelivr CDN](https://www.jsdelivr.com) during development:
 </script>
 ```
 
+## For AI coding agents
+
+arangojs ships an [Agent Skill](https://agentskills.io) with usage guidance
+for coding agents such as Claude Code, Cursor, GitHub Copilot and Codex. After
+`npm install arangojs`, it is at
+`node_modules/arangojs/skills/arangojs-usage/SKILL.md` and matches the
+installed version. It is included from the release after 10.7.0; older
+versions do not have it, so upgrade within 10.x to get it.
+
+To make sure your agent uses it, add this line to your project's `AGENTS.md`
+or `CLAUDE.md`:
+
+```md
+Before writing code that uses arangojs, read node_modules/arangojs/skills/arangojs-usage/SKILL.md. It matches the installed version.
+```
+
+You can also install it into your agent's skills folder from this
+repository with the [skills CLI](https://github.com/vercel-labs/skills). This
+copies the version on the default branch, not the one in your `package.json`.
+It is the way to use the skill with arangojs 10.0 to 10.7.0, which do not
+include it:
+
+```sh
+npx skills add arangodb/arangojs
+```
+
+The skill covers arangojs 10.x. It tells the agent to check the installed
+version first: on an older 10.x it skips APIs that version does not have, and
+on 9.x or older it does not apply.
+
+Agent instructions for contributors to arangojs itself are in the GitHub
+repository and are not part of the npm package.
+
 ## Basic usage example
 
 Modern JavaScript/TypeScript with async/await and ES Modules:
