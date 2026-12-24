@@ -248,6 +248,14 @@ describe("DocumentCollection API", function () {
       expect(newData).to.have.property("sup").that.equals("dawg");
       expect(newData).not.to.have.property("empty");
     });
+    // DE-1298
+    it("keeps null values if keepNull is undefined", async () => {
+      const meta = await collection.save({ potato: "tomato", empty: false });
+      await collection.update(meta, { empty: null }, { keepNull: undefined });
+      const newData = await collection.document(meta._key);
+      expect(newData).to.have.property("potato", "tomato");
+      expect(newData).to.have.property("empty", null);
+    });
   });
   describe("documentCollection.remove", () => {
     const key = `d_${Date.now()}`;

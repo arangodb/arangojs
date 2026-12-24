@@ -280,6 +280,19 @@ describe("EdgeCollection API", function () {
       expect(newData).to.have.property("more", "peanuts");
       expect(newData).not.to.have.property("empty");
     });
+    // DE-1298
+    it("keeps null values if keepNull is undefined", async () => {
+      const meta = await collection.save({
+        something: "tomato",
+        empty: false,
+        _from: "d/1",
+        _to: "d/2",
+      });
+      await collection.update(meta, { empty: null }, { keepNull: undefined });
+      const newData = await collection.document(meta._key);
+      expect(newData).to.have.property("something", "tomato");
+      expect(newData).to.have.property("empty", null);
+    });
   });
   describe("edgeCollection.remove", () => {
     const key = `d_${Date.now()}`;
@@ -294,6 +307,32 @@ describe("EdgeCollection API", function () {
         return;
       }
       expect.fail();
+    });
+  });
+
+  // DE-1298
+  describe("retrieving the edges of a vertex", () => {
+    beforeEach(async () => {
+      await collection.saveAll([
+        { _key: "inbound", _from: "d/2", _to: "d/1" },
+        { _key: "outbound", _from: "d/1", _to: "d/3" },
+        { _key: "unrelated", _from: "d/2", _to: "d/3" },
+      ]);
+    });
+    it("returns inbound and outbound edges with edges", async () => {
+      const { edges } = await collection.edges("d/1");
+      expect(edges.map((edge) => edge._key)).to.have.members([
+        "inbound",
+        "outbound",
+      ]);
+    });
+    it("returns only inbound edges with inEdges", async () => {
+      const { edges } = await collection.inEdges("d/1");
+      expect(edges.map((edge) => edge._key)).to.have.members(["inbound"]);
+    });
+    it("returns only outbound edges with outEdges", async () => {
+      const { edges } = await collection.outEdges("d/1");
+      expect(edges.map((edge) => edge._key)).to.have.members(["outbound"]);
     });
   });
 

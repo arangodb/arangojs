@@ -124,10 +124,13 @@ function createHost(arangojsHostUrl: string, agentOptions?: any): Host {
     >) {
       const url = new URL(pathname + baseUrl.search, baseUrl);
       if (search) {
-        const searchParams =
-          search instanceof URLSearchParams
+        // URLSearchParams converts undefined to the text "undefined", so omit
+        // undefined values from plain objects. Iterables are passed unchanged.
+        const searchParams = new URLSearchParams(
+          Symbol.iterator in Object(search)
             ? search
-            : new URLSearchParams(search);
+            : Object.entries(search).filter(([, value]) => value !== undefined)
+        );
         for (const [key, value] of searchParams) {
           url.searchParams.append(key, value);
         }

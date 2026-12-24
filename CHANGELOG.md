@@ -24,6 +24,11 @@ This driver uses semantic versioning:
   them. They are now set in the `connect` object. The README also mentions
   the `NODE_EXTRA_CA_CERTS` environment variable as an alternative.
 
+- Fixed query parameters with the value `undefined` being sent as the text
+  `undefined` instead of being omitted (DE-1298). This fixes
+  `collection.edges()`, which always failed, and `update()` with
+  `keepNull: undefined`, which removed attributes set to `null`.
+
 ## [10.7.0] - 2026-11-26
 
 ### Added
